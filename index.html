@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SamNuanRacing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background: #070a13; color: #f8fafc; overflow-x: hidden; }
+        .neon-border-cyan { box-shadow: 0 0 20px rgba(34, 211, 238, 0.25); border: 1px solid rgba(34, 211, 238, 0.4); }
+        .neon-border-purple { box-shadow: 0 0 20px rgba(168, 85, 247, 0.25); border: 1px solid rgba(168, 85, 247, 0.4); }
+        .neon-border-amber { box-shadow: 0 0 25px rgba(245, 158, 11, 0.25); border: 1px solid rgba(245, 158, 11, 0.4); }
+        .neon-text-cyan { text-shadow: 0 0 10px rgba(34, 211, 238, 0.6); }
+        .neon-text-red { text-shadow: 0 0 10px rgba(239, 68, 68, 0.6); }
+        .neon-text-amber { text-shadow: 0 0 12px rgba(245, 158, 11, 0.6); }
+        
+        /* เอฟเฟกต์กล่องพิมพ์สั่นเวลากดผิด */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake-effect { animation: shake 0.15s ease-in-out 0s 2; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-900">
+
+    <header class="p-5 flex justify-between items-center border-b border-slate-900 bg-slate-950/80 backdrop-blur-md">
+        <span class="text-2xl font-bold text-cyan-400 neon-text-cyan tracking-wider">🏁 SamNuanRacing</span>
+        <span class="text-xs font-bold text-amber-400 bg-amber-950/40 px-3 py-1 rounded-full border border-amber-900/50 animate-pulse">🔥 NITRO EDITION</span>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <section id="start-screen" class="max-w-4xl w-full flex flex-col gap-8">
+            <div class="text-center">
+                <h1 class="text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-500 tracking-wider mb-3 drop-shadow-lg">SamNuanRacing</h1>
+                <p class="text-slate-400 md:text-lg">ฝึกพิมพ์เร็วกับคลังสำนวนไทย - อังกฤษ</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-slate-900/40 p-8 rounded-2xl text-center flex flex-col justify-between items-center gap-6 neon-border-cyan backdrop-blur-md transition hover:scale-[1.02] duration-300">
+                    <div>
+                        <div class="text-5xl mb-4 text-cyan-400">💻</div>
+                        <h2 class="text-2xl font-bold text-cyan-300 mb-4">แป้นพิมพ์คอมพิวเตอร์</h2>
+                    </div>
+                    <button onclick="triggerCountdown('pc')" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-xl font-bold shadow-lg shadow-cyan-500/20 transition text-slate-950 text-lg">เริ่มโหมด PC</button>
+                </div>
+
+                <div class="bg-slate-900/40 p-8 rounded-2xl text-center flex flex-col justify-between items-center gap-6 neon-border-purple backdrop-blur-md transition hover:scale-[1.02] duration-300">
+                    <div>
+                        <div class="text-5xl mb-4 text-purple-400">📱</div>
+                        <h2 class="text-2xl font-bold text-purple-300 mb-4">หน้าจอมือถือ / แท็บเล็ต</h2>
+                    </div>
+                    <button onclick="triggerCountdown('mobile')" class="w-full py-3.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl font-bold shadow-lg shadow-purple-500/20 transition text-white text-lg">เริ่มโหมด Mobile</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="countdown-screen" class="hidden text-center">
+            <div class="flex justify-center gap-6 mb-8">
+                <div id="light-1" class="w-16 h-16 rounded-full bg-slate-800 border-4 border-slate-900 transition-all duration-300"></div>
+                <div id="light-2" class="w-16 h-16 rounded-full bg-slate-800 border-4 border-slate-900 transition-all duration-300"></div>
+                <div id="light-3" class="w-16 h-16 rounded-full bg-slate-800 border-4 border-slate-900 transition-all duration-300"></div>
+            </div>
+            <div id="countdown-number" class="text-6xl font-bold text-slate-500 uppercase tracking-widest animate-bounce">READY</div>
+        </section>
+
+        <section id="test-workspace" class="hidden w-full bg-slate-900/20 p-6 rounded-2xl border border-slate-800 shadow-2xl backdrop-blur-md transition-all duration-300">
+            
+            <div class="w-full bg-slate-950 p-3 rounded-xl border border-slate-800/80 mb-6 relative">
+                <div class="w-full h-3 bg-slate-900 rounded-full relative flex items-center">
+                    <div id="racing-car" class="absolute left-0 text-xl transition-all duration-150 ease-out select-none" style="transform: translateX(0px) scaleX(-1); z-index: 10;">🏎️</div>
+                    <div class="absolute right-1 text-lg select-none filter drop-shadow-[0_0_4px_rgba(255,255,255,0.6)]">🏁</div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="btn-th" onclick="changeLanguage('th')" class="px-4 py-1.5 bg-cyan-500 rounded-lg text-sm font-bold text-slate-950 transition">ภาษาไทย</button>
+                    <button id="btn-en" onclick="changeLanguage('en')" class="px-4 py-1.5 text-slate-400 rounded-lg text-sm font-bold hover:text-slate-200 transition">English</button>
+                </div>
+                <div class="text-sm text-slate-400 bg-slate-950 px-4 py-2 rounded-xl border border-slate-800">
+                    ⏱️ ไนตรัสคงเหลือ: <span id="time-display" class="text-xl font-bold text-amber-400 font-mono">60</span> วินาที
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-slate-950/80 p-4 rounded-xl text-center border border-slate-800/60">
+                    <div id="wpm-display" class="text-4xl font-bold text-emerald-400 neon-text-cyan font-mono">00</div>
+                    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">WPM (สปีดความเร็ว)</div>
+                </div>
+                <div class="bg-slate-950/80 p-4 rounded-xl text-center border border-slate-800/60">
+                    <div id="accuracy-display" class="text-4xl font-bold text-cyan-400 neon-text-cyan font-mono">100%</div>
+                    <div class="text-xs text-slate-500 mt-1 uppercase tracking-wider font-semibold">ความแม่นยำ</div>
+                </div>
+            </div>
+
+            <div id="box-wrapper" class="w-full mx-auto transition-all duration-300">
+                <div class="bg-slate-950/50 p-6 rounded-xl border border-slate-800 mb-4 min-h-[120px] flex flex-col justify-center">
+                    <div id="text-display" class="text-2xl text-slate-100 font-medium tracking-wide text-center select-none leading-relaxed break-words"></div>
+                    <p id="meaning-display" class="text-sm text-slate-500 text-center mt-3 italic font-light"></p>
+                </div>
+                
+                <input type="text" id="text-input" autocomplete="off" placeholder="เหยียบคันเร่งพิมพ์ตามสำนวนข้างบน..." class="w-full bg-slate-950 border-2 border-slate-700 rounded-xl px-4 py-4 text-xl focus:outline-none focus:border-cyan-500 text-cyan-300 transition text-center shadow-inner tracking-wide">
+            </div>
+            
+            <button onclick="resetTest()" class="mt-6 text-xs text-slate-600 hover:text-slate-400 underline block mx-auto tracking-wide">🏳️ กลับสู่จุดสตาร์ท</button>
+        </section>
+
+        <section id="result-screen" class="hidden max-w-xl w-full bg-slate-950/90 p-8 rounded-2xl neon-border-amber backdrop-blur-md text-center transition-all duration-300">
+            <div class="mb-6">
+                <div class="text-5xl mb-2">🏁</div>
+                <h2 class="text-3xl font-bold text-amber-400 neon-text-amber tracking-wide">สรุปผลการแข่งขัน</h2>
+                <p class="text-slate-500 text-sm mt-1">บันทึกสถิติความเร็วของคุณเรียบร้อยแล้ว</p>
+            </div>
+
+            <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-800/80 mb-6">
+                <span class="text-slate-400 text-xs uppercase tracking-wider block mb-1 font-semibold">🏆 ยศระดับนักซิ่ง</span>
+                <div id="final-rank" class="text-xl md:text-2xl font-bold text-cyan-300">หอยทากเป็นตะคริว</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-900/30 p-4 rounded-xl border border-slate-900 text-center">
+                    <span id="final-wpm" class="text-5xl font-mono font-bold text-emerald-400">0</span>
+                    <span class="text-xs text-slate-500 block mt-1">WPM (ความเร็ว)</span>
+                </div>
+                <div class="bg-slate-900/30 p-4 rounded-xl border border-slate-900 text-center">
+                    <span id="final-accuracy" class="text-5xl font-mono font-bold text-cyan-400">0%</span>
+                    <span class="text-xs text-slate-500 block mt-1">ความแม่นยำ</span>
+                </div>
+            </div>
+
+            <div class="text-sm text-slate-400 mb-8 border-t border-slate-900 pt-4 flex justify-around">
+                <div>ตัวอักษรทั้งหมด: <span id="final-total-typed" class="font-bold text-slate-200">0</span> ตัว</div>
+                <div>พิมพ์ถูกรวม: <span id="final-correct-typed" class="font-bold text-emerald-400">0</span> ตัว</div>
+            </div>
+
+            <button onclick="restartFromResults()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-xl font-bold shadow-lg shadow-amber-500/10 text-slate-950 text-lg tracking-wide transition transform active:scale-95">
+                🔄 ซิ่งแก้ตัวใหม่อีกรอบ
+            </button>
+        </section>
+
+    </main>
+
+    <footer class="p-4 text-center text-xs text-slate-700 border-t border-slate-950 bg-slate-950/30">
+        © 2026 SamNuanRacing. คลังสำนวนไทย-อังกฤษซิ่งเต็มพิกัด 🏁
+    </footer>
+
+    <script>
+        const thaiProverbs = [
+            { text: "ขิงก็ราข่าก็แรง", mean: "ต่างคนต่างอารมณ์ร้อน ไม่ยอมลดละให้แก่กัน" },
+            { text: "เดินตามหลังผู้ใหญ่หมาไม่กัด", mean: "ประพฤติตามผู้ใหญ่หรือผู้มีประสบการณ์ย่อมปลอดภัย" },
+            { text: "ไก่งามเพราะขนคนงามเพราะแต่ง", mean: "ความสวยงามของคนเสริมแต่งให้ดูดีขึ้นได้" },
+            { text: "หัวล้านได้หวีตาบอดได้แว่น", mean: "ได้ของที่ไม่มีประโยชน์หรือใช้ประโยชน์กับตัวเองไม่ได้" },
+            { text: "หนีเสือปะจระเข้", mean: "หนีภัยอันตรายอย่างหนึ่งแล้วต้องมาเจอภัยอีกอย่างหนึ่ง" },
+            { text: "รักวัวให้ผูกรักลูกให้ตี", mean: "รักลูกต้องสั่งสอนว่ากล่าวตักเตือนเมื่อทำผิด" },
+            { text: "น้ำขึ้นให้รีบตัก", mean: "เมื่อมีโอกาสดี ๆ ผ่านเข้ามาควรรีบฉวยเอาไว้" },
+            { text: "กบเลือกนาย", mean: "คนที่ต้องการเปลี่ยนเจ้านายไปเรื่อย ๆ จนสุดท้ายได้แย่กว่าเดิม" },
+            { text: "กระต่ายตื่นตูม", mean: "คนที่ตื่นตกใจในเรื่องที่ยังไม่รู้ข้อเท็จจริงจนเกิดความวุ่นวาย" },
+            { text: "ดินพอกหางหมู", mean: "งานหรือสิ่งที่ค้างคาอยู่ แขนงขยายเพิ่มขึ้นเรื่อย ๆ เพราะความเกียจคร้าน" }
+        ];
+
+        const englishIdioms = [
+            { text: "Piece of cake.", mean: "ง่ายเหมือนปอกกล้วยเข้าปาก เรื่องจิ๊บ ๆ" },
+            { text: "Break a leg!", mean: "ขอให้โชคดี ประสบความสำเร็จ" },
+            { text: "No pain, no gain.", mean: "ถ้าไม่ยอมเหน็ดเหนื่อยหรือเจ็บปวด ก็จะไม่มีวันสำเร็จ" },
+            { text: "Better late than never.", mean: "มาสายหรือทำช้า ยังดีกว่าไม่มาหรือไม่ทำเลย" },
+            { text: "Under the weather.", mean: "รู้สึกป่วย ไม่ค่อยสบาย" },
+            { text: "Time flies when having fun.", mean: "เวลาผ่านไปไวเหมือนโกหกเมื่อกำลังสนุก" },
+            { text: "Spill the beans.", mean: "หลุดปากเผยความลับออกไป" },
+            { text: "Cry over spilled milk.", mean: "เสียใจกับสิ่งที่ผ่านไปแล้วและไม่สามารถแก้ไขได้" }
+        ];
+
+        let currentData = null;
+        let timer = null;
+        let timeLeft = 60;
+        let isPlaying = false;
+        let totalTyped = 0;
+        let correctTyped = 0;
+        let currentLang = "th";
+        let chosenMode = "pc";
+
+        const startScreen = document.getElementById("start-screen");
+        const countdownScreen = document.getElementById("countdown-screen");
+        const testWorkspace = document.getElementById("test-workspace");
+        const resultScreen = document.getElementById("result-screen");
+        
+        const textDisplay = document.getElementById("text-display");
+        const meaningDisplay = document.getElementById("meaning-display");
+        const textInput = document.getElementById("text-input");
+        const timeDisplay = document.getElementById("time-display");
+        const wpmDisplay = document.getElementById("wpm-display");
+        const accuracyDisplay = document.getElementById("accuracy-display");
+        const boxWrapper = document.getElementById("box-wrapper");
+        const racingCar = document.getElementById("racing-car");
+
+        // ตัวแปรเก็บค่าแสดงผลในหน้าสรุป
+        const finalRank = document.getElementById("final-rank");
+        const finalWpm = document.getElementById("final-wpm");
+        const finalAccuracy = document.getElementById("final-accuracy");
+        const finalTotalTyped = document.getElementById("final-total-typed");
+        const finalCorrectTyped = document.getElementById("final-correct-typed");
+
+        function triggerCountdown(mode) {
+            chosenMode = mode;
+            startScreen.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            countdownScreen.classList.remove("hidden");
+            
+            const l1 = document.getElementById("light-1");
+            const l2 = document.getElementById("light-2");
+            const l3 = document.getElementById("light-3");
+            const num = document.getElementById("countdown-number");
+            
+            l1.className = l2.className = l3.className = "w-16 h-16 rounded-full bg-slate-800 border-4 border-slate-900 transition-all duration-300";
+            num.textContent = "READY";
+            num.className = "text-6xl font-bold text-slate-500 uppercase tracking-widest animate-bounce";
+
+            setTimeout(() => {
+                l1.classList.remove("bg-slate-800");
+                l1.classList.add("bg-red-500", "shadow-[0_0_20px_rgba(239,68,68,0.8)]");
+                num.textContent = "3";
+                num.className = "text-6xl font-bold text-red-500 tracking-widest";
+            }, 800);
+
+            setTimeout(() => {
+                l2.classList.remove("bg-slate-800");
+                l2.classList.add("bg-amber-500", "shadow-[0_0_20px_rgba(245,158,11,0.8)]");
+                num.textContent = "2";
+                num.className = "text-6xl font-bold text-amber-500 tracking-widest";
+            }, 1600);
+
+            setTimeout(() => {
+                l3.classList.remove("bg-slate-800");
+                l3.classList.add("bg-emerald-500", "shadow-[0_0_20px_rgba(16,185,129,0.8)]");
+                num.textContent = "GO!";
+                num.className = "text-6xl font-bold text-emerald-400 neon-text-cyan tracking-widest animate-ping";
+            }, 2400);
+
+            setTimeout(() => {
+                countdownScreen.classList.add("hidden");
+                realStartTest();
+            }, 3200);
+        }
+
+        function realStartTest() {
+            if (chosenMode === "mobile") {
+                boxWrapper.style.maxWidth = "400px";
+                testWorkspace.style.maxWidth = "450px";
+            } else {
+                boxWrapper.style.maxWidth = "100%";
+                testWorkspace.style.maxWidth = "42rem";
+            }
+            testWorkspace.classList.remove("hidden");
+            resetTestValues();
+            generateNewSentence();
+            setTimeout(() => textInput.focus(), 50);
+        }
+
+        function generateNewSentence() {
+            const database = currentLang === "en" ? englishIdioms : thaiProverbs;
+            const randomIndex = Math.floor(Math.random() * database.length);
+            currentData = database[randomIndex];
+            
+            updateTextHighlight("");
+            meaningDisplay.textContent = `ความหมาย: ${currentData.mean}`;
+            textInput.value = "";
+            racingCar.style.left = "0%";
+        }
+
+        function updateTextHighlight(typedValue) {
+            textDisplay.innerHTML = "";
+            const targetText = currentData.text;
+            
+            for (let i = 0; i < targetText.length; i++) {
+                const span = document.createElement("span");
+                span.textContent = targetText[i];
+                
+                if (i < typedValue.length) {
+                    if (typedValue[i] === targetText[i]) {
+                        span.className = "text-emerald-400 font-bold drop-shadow-[0_0_5px_rgba(52,211,153,0.5)]";
+                    } else {
+                        span.className = "text-red-500 bg-red-950/50 px-[1px] rounded font-bold underline decoration-wavy";
+                    }
+                } else {
+                    span.className = "text-slate-400";
+                }
+                textDisplay.appendChild(span);
+            }
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.getElementById("btn-th").className = lang === "th" ? "px-4 py-1.5 bg-cyan-500 rounded-lg text-sm font-bold text-slate-950 transition" : "px-4 py-1.5 text-slate-400 rounded-lg text-sm font-bold hover:text-slate-200 transition";
+            document.getElementById("btn-en").className = lang === "en" ? "px-4 py-1.5 bg-cyan-500 rounded-lg text-sm font-bold text-slate-950 transition" : "px-4 py-1.5 text-slate-400 rounded-lg text-sm font-bold hover:text-slate-200 transition";
+            generateNewSentence();
+            textInput.focus();
+        }
+
+        function startTimer() {
+            isPlaying = true;
+            timer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    isPlaying = false;
+                    showResultScreen();
+                }
+            }, 1000);
+        }
+
+        // ฟังก์ชันคำนวณสถิติและเปิดหน้าจอสรุปผลใหม่
+        function showResultScreen() {
+            testWorkspace.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            const finalScoreWpm = parseInt(wpmDisplay.textContent);
+            const finalScoreAcc = accuracyDisplay.textContent;
+
+            // ตรวจสอบระดับยศนักซิ่ง
+            let rankText = "🐌 หอยทากเป็นตะคริว (พยายามอีกนิดโบร๊!)";
+            if (finalScoreWpm > 60) rankText = "🚀 จรวดเรียกพี่ นิ้วผีเรียกพ่อ! (ระดับพระกาฬ)";
+            else if (finalScoreWpm > 40) rankText = "🏎️ นักแข่งฟอร์มูล่าวัน (สปีดตึงจัด)";
+            else if (finalScoreWpm > 20) rankText = "🛵 เด็กแว้นท้ายซอย (เริ่มแรงแล้ว)";
+
+            // แสดงผลลงใน Element หน้าจอใหม่
+            finalRank.textContent = rankText;
+            finalWpm.textContent = finalScoreWpm;
+            finalAccuracy.textContent = finalScoreAcc;
+            finalTotalTyped.textContent = totalTyped + textInput.value.length;
+            
+            // คำนวณตัวที่ถูกตัวสุดท้ายก่อนจบรอบ
+            let lastCorrectCount = 0;
+            for (let i = 0; i < textInput.value.length; i++) {
+                if (textInput.value[i] === currentData.text[i]) lastCorrectCount++;
+            }
+            finalCorrectTyped.textContent = correctTyped + lastCorrectCount;
+        }
+
+        if (textInput) {
+            textInput.addEventListener("input", () => {
+                if (!isPlaying && textInput.value.length > 0) {
+                    startTimer();
+                }
+                const inputValue = textInput.value;
+                
+                if (inputValue.length > 0) {
+                    const lastIdx = inputValue.length - 1;
+                    if (inputValue[lastIdx] !== currentData.text[lastIdx]) {
+                        textInput.classList.add("shake-effect", "border-red-500", "neon-text-red");
+                        setTimeout(() => textInput.classList.remove("shake-effect", "border-red-500", "neon-text-red"), 250);
+                    }
+                }
+
+                updateTextHighlight(inputValue);
+
+                const progressPercent = Math.min((inputValue.length / currentData.text.length) * 91, 91);
+                racingCar.style.left = `${progressPercent}%`;
+                
+                let currentCorrect = 0;
+                for (let i = 0; i < inputValue.length; i++) {
+                    if (inputValue[i] === currentData.text[i]) {
+                        currentCorrect++;
+                    }
+                }
+                
+                if (inputValue.length >= currentData.text.length) {
+                    totalTyped += currentData.text.length;
+                    correctTyped += currentCorrect;
+                    generateNewSentence();
+                    return;
+                }
+                
+                const currentTotal = totalTyped + inputValue.length;
+                const currentCorrectTotal = correctTyped + currentCorrect;
+                if (currentTotal > 0) {
+                    const accuracy = Math.round((currentCorrectTotal / currentTotal) * 100);
+                    accuracyDisplay.textContent = accuracy + "%";
+                    const minutesPassed = (60 - timeLeft) / 60 || 0.01;
+                    const wpm = Math.round((currentCorrectTotal / 5) / minutesPassed);
+                    wpmDisplay.textContent = wpm;
+                }
+            });
+        }
+
+        function resetTestValues() {
+            clearInterval(timer);
+            isPlaying = false;
+            timeLeft = 60;
+            totalTyped = 0;
+            correctTyped = 0;
+            timeDisplay.textContent = "60";
+            wpmDisplay.textContent = "00";
+            accuracyDisplay.textContent = "100%";
+            textInput.disabled = false;
+            textInput.value = "";
+            racingCar.style.left = "0%";
+        }
+
+        function resetTest() {
+            resetTestValues();
+            testWorkspace.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            startScreen.classList.remove("hidden");
+        }
+
+        function restartFromResults() {
+            resultScreen.classList.add("hidden");
+            startScreen.classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
